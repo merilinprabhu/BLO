@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASDD ಪೋರ್ಟಲ್ | BLO ಪೋರ್ಟಲ್ 5.0</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <link rel="stylesheet" href="style.css">
+  <style>
+    @media print {
+      .portal-sidebar, .portal-header, .page-hero, .toolbar-card, .btn { display: none !important; }
+      .portal-body { margin-left: 0 !important; }
+      .portal-content { padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="portal-layout">
+
+    <!-- Sidebar Navigation -->
+    <aside class="portal-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-vote-yea"></i></div>
+        <div class="sidebar-title">
+          <h2>BLO ಪೋರ್ಟಲ್</h2>
+          <p>53 - ರಾಯಚೂರು ಗ್ರಾಮಾಂತರ</p>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"><i class="fa-solid fa-gauge-high"></i> <span>ಡ್ಯಾಶ್‌ಬೋರ್ಡ್</span></a>
+        <a href="index.html"><i class="fa-solid fa-cloud-arrow-up"></i> <span>Excel & PDF ಅಪ್‌ಲೋಡ್</span></a>
+        <a href="asd.html" class="active"><i class="fa-solid fa-user-slash"></i> <span>ASDD ಪೋರ್ಟಲ್</span></a>
+        <a href="sir.html"><i class="fa-solid fa-sitemap"></i> <span>SIR 2002 Progeny</span></a>
+        <a href="notes.html"><i class="fa-solid fa-clipboard-list"></i> <span>BLO ನೋಟ್ಸ್ & To-Do</span></a>
+      </nav>
+      <div class="sidebar-footer">BLO Personal Portal V5.0</div>
+    </aside>
+
+    <!-- Main Body Container -->
+    <div class="portal-body">
+
+      <header class="portal-header">
+        <div class="header-left-brand">
+          <span class="badge badge-absent">ASDD Portal</span>
+          <h1>ASDD (Absent, Shifted, Dead, Duplicate) ನಿರ್ವಹಣೆ</h1>
+        </div>
+        <div class="header-controls" style="display:flex; gap:0.5rem;">
+          <button class="btn btn-success btn-sm" onclick="exportAsddCsv()"><i class="fa-solid fa-file-excel"></i> ASDD CSV ಡೌನ್‌ಲೋಡ್</button>
+          <button class="btn btn-primary btn-sm" onclick="window.print()"><i class="fa-solid fa-print"></i> ASDD ವರದಿ ಪ್ರಿಂಟ್</button>
+        </div>
+      </header>
+
+      <main class="portal-content">
+
+        <!-- Hero Banner -->
+        <div class="page-hero">
+          <div>
+            <h2><i class="fa-solid fa-user-slash"></i> ಗೈರುಹಾಜರಿ, ಸ್ಥಳಾಂತರ ಮತ್ತು ಮೃತರ (ASDD) ಪಟ್ಟಿ</h2>
+            <p>ಚುನಾವಣಾ ಆಯೋಗದ (ECI) ಮಾರ್ಗಸೂಚಿಯಂತೆ ASDD ಮತದಾರರ ಅಧಿಕೃತ ಪರಿಶೀಲನಾ ವರದಿ.</p>
+          </div>
+          <span class="badge badge-outline" style="color:#fff; border-color:rgba(255,255,255,0.3);" id="asddTotalCount">0 ಮತದಾರರು</span>
+        </div>
+
+        <!-- Category Stats Grid -->
+        <section class="dashboard-grid">
+          <div class="stat-card absent" onclick="filterAsdType('Absent')">
+            <div class="stat-icon"><i class="fa-solid fa-user-slash"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">ಗೈರುಹಾಜರಿ (Absent)</span>
+              <h2 id="asdStatAbsent">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card shifted" onclick="filterAsdType('Shifted')">
+            <div class="stat-icon"><i class="fa-solid fa-truck-moving"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">ಸ್ಥಳಾಂತರ (Shifted)</span>
+              <h2 id="asdStatShifted">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card death" onclick="filterAsdType('Death')">
+            <div class="stat-icon"><i class="fa-solid fa-skull"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">ಮೃತರಾದವರು (Dead)</span>
+              <h2 id="asdStatDeath">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card duplicate" onclick="filterAsdType('Double')">
+            <div class="stat-icon"><i class="fa-solid fa-clone"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">ಡಬಲ್ (Duplicate)</span>
+              <h2 id="asdStatDouble">0</h2>
+            </div>
+          </div>
+        </section>
+
+        <!-- ASD Table Container -->
+        <div class="voters-table-wrap">
+          <table class="voters-table">
+            <thead>
+              <tr>
+                <th>ಅನು.ಸಂ.</th>
+                <th>EPIC ಸಂಖ್ಯೆ</th>
+                <th>ಮತದಾರರ ಹೆಸರು</th>
+                <th>ಸಂಬಂಧಿಯ ಹೆಸರು</th>
+                <th>ಸಂಬಂಧದ ಪ್ರಕಾರ</th>
+                <th>ಮನೆ ನಂ</th>
+                <th>ವಯಸ್ಸು / ಲಿಂಗ</th>
+                <th>ASDD ಸ್ಥಿತಿ</th>
+                <th>ಟಿಪ್ಪಣಿ (Remarks)</th>
+              </tr>
+            </thead>
+            <tbody id="asdTableBody"></tbody>
+          </table>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <script src="db.js"></script>
+  <script>
+    let asdVoters = [];
+    let currentAsdFilter = 'all';
+
+    async function loadAsdPage() {
+      const all = await getVotersForPart(currentPartNo);
+      asdVoters = all.filter(v => v.status === 'Absent' || v.status === 'Shifted' || v.status === 'Death' || v.status === 'Double' || v.status === 'Duplicate');
+
+      document.getElementById('asdStatAbsent').textContent = all.filter(v => v.status === 'Absent').length;
+      document.getElementById('asdStatShifted').textContent = all.filter(v => v.status === 'Shifted').length;
+      document.getElementById('asdStatDeath').textContent = all.filter(v => v.status === 'Death').length;
+      document.getElementById('asdStatDouble').textContent = all.filter(v => v.status === 'Double' || v.status === 'Duplicate').length;
+      document.getElementById('asddTotalCount').textContent = `ಒಟ್ಟು ${asdVoters.length} ASDD ಮತದಾರರು`;
+
+      renderAsdTable();
+    }
+
+    function filterAsdType(type) {
+      currentAsdFilter = (currentAsdFilter === type) ? 'all' : type;
+      renderAsdTable();
+    }
+
+    function renderAsdTable() {
+      const tbody = document.getElementById('asdTableBody');
+      const list = currentAsdFilter === 'all' ? asdVoters : asdVoters.filter(v => v.status === currentAsdFilter || (currentAsdFilter === 'Double' && v.status === 'Duplicate'));
+
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:3rem; color:var(--text-muted);">ASDD ಪಟ್ಟಿಯಲ್ಲಿ ಯಾವುದೇ ಮತದಾರರು ಇಲ್ಲ.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map(v => `
+        <tr>
+          <td><strong>#${v.slNo}</strong></td>
+          <td><span class="epic-badge">${v.epicNo}</span></td>
+          <td><strong>${v.nameKn}</strong></td>
+          <td>${v.relNameKn || '-'}</td>
+          <td><span class="badge badge-outline">${v.relType || 'Father'}</span></td>
+          <td><span class="badge badge-outline">${v.houseNo}</span></td>
+          <td>${v.age}Y / ${v.gender === 'F' ? 'ಸ್ತ್ರೀ' : 'ಗಂಡು'}</td>
+          <td><span class="badge ${v.status==='Absent'?'badge-absent':(v.status==='Shifted'?'badge-shifted':(v.status==='Death'?'badge-death':'badge-duplicate'))}">${v.status}</span></td>
+          <td>${v.remarks || 'BLO ಪರಿಶೀಲಿಸಿದ ಪಟ್ಟಿ'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function exportAsddCsv() {
+      if (!asdVoters || asdVoters.length === 0) {
+        alert("ಡೌನ್‌ಲೋಡ್ ಮಾಡಲು ASDD ಮತದಾರರು ಇಲ್ಲ!");
+        return;
+      }
+
+      let csv = "\uFEFFSlNo,EPIC_No,Voter_Name,Relative_Name,Relation_Type,House_No,Age,Gender,ASDD_Status,Remarks\n";
+      asdVoters.forEach(v => {
+        csv += `"${v.slNo}","${v.epicNo}","${v.nameKn || ''}","${v.relNameKn || ''}","${v.relType || ''}","${v.houseNo || ''}","${v.age || ''}","${v.gender || ''}","${v.status || ''}","${v.remarks || ''}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `BLO_ASDD_Report_Part_${currentPartNo}.csv`;
+      a.click();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadAsdPage);
+  </script>
+</body>
+</html>

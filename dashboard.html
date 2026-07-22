@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ಚುನಾವಣಾ ಪಟ್ಟಿ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ | BLO ಪೋರ್ಟಲ್ 5.0</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Kannada:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="portal-layout">
+
+    <!-- Sidebar Navigation -->
+    <aside class="portal-sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo"><i class="fa-solid fa-vote-yea"></i></div>
+        <div class="sidebar-title">
+          <h2>BLO ಪೋರ್ಟಲ್</h2>
+          <p>53 - ರಾಯಚೂರು ಗ್ರಾಮಾಂತರ</p>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="active"><i class="fa-solid fa-gauge-high"></i> <span>ಡ್ಯಾಶ್‌ಬೋರ್ಡ್</span></a>
+        <a href="index.html"><i class="fa-solid fa-cloud-arrow-up"></i> <span>Excel & PDF ಅಪ್‌ಲೋಡ್</span></a>
+        <a href="reports.html"><i class="fa-solid fa-chart-pie"></i> <span>ವರದಿಗಳ ಹಬ್ (All Reports)</span></a>
+        <a href="sir.html"><i class="fa-solid fa-sitemap"></i> <span>SIR 2002 Progeny</span></a>
+        <a href="notes.html"><i class="fa-solid fa-clipboard-list"></i> <span>BLO ನೋಟ್ಸ್ & To-Do</span></a>
+      </nav>
+      <div class="sidebar-footer">BLO Personal Portal V5.0</div>
+    </aside>
+
+    <!-- Main Body Area -->
+    <div class="portal-body">
+
+      <!-- Header Bar -->
+      <header class="portal-header">
+        <div class="header-left-brand">
+          <span class="badge badge-primary" id="headerPartBadge">ಭಾಗ 87</span>
+          <h1>ಚುನಾವಣಾ ಪಟ್ಟಿ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್</h1>
+        </div>
+        <div class="header-controls">
+          <div style="display:flex; align-items:center; gap:0.5rem;">
+            <label for="headerPartSelect" style="font-size:0.82rem; color:var(--text-muted); white-space:nowrap;">
+              <i class="fa-solid fa-building-flag"></i> ಬೂತ್ ಭಾಗ:
+            </label>
+            <select id="headerPartSelect" class="form-control" onchange="switchPartNumber(this.value)" style="width:auto; font-weight:700;">
+              <option value="87">ಭಾಗ 87 (ಮಚೇಡಬೂಲ)</option>
+              <option value="88">ಭಾಗ 88</option>
+              <option value="89">ಭಾಗ 89</option>
+            </select>
+          </div>
+
+          <span class="badge badge-outline" id="firebaseStatusBadge" style="cursor:pointer; font-size:0.85rem;" onclick="openFirebaseSetupModal()" title="Click to setup Firebase Cloud Database">
+            <i class="fa-solid fa-database"></i> Firebase Cloud
+          </span>
+
+          <button class="btn btn-danger btn-sm" onclick="handleLogout()" title="Logout">
+            <i class="fa-solid fa-power-off"></i> ನಿರ್ಗಮನ
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="portal-content">
+
+        <!-- Hero Section -->
+        <div class="page-hero">
+          <div>
+            <h2><i class="fa-solid fa-user-shield"></i> ಬೂತ್ ಚುನಾವಣಾ ಪಟ್ಟಿ ನಿರ್ವಹಣೆ</h2>
+            <p>BLO ಅಧಿಕಾರಿ: <strong id="headerBloName">ರಾಮಚಂದ್ರ ಕೆ.</strong> | ಬೂತ್ ಕೇಂದ್ರ: ವಿಭಾಗ 1-ಮಚೇಡಬೂಲ ನಂ. 1 ಮತ್ತು 2</p>
+          </div>
+          <div style="display:flex; gap:0.5rem; flex-wrap:wrap; z-index:1;">
+            <button class="btn btn-success" onclick="openAddVoterModal()"><i class="fa-solid fa-user-plus"></i> + ಹೊಸ ಮತದಾರ ಸೇರಿಸಿ</button>
+            <a href="index.html" class="btn btn-primary"><i class="fa-solid fa-file-excel"></i> Excel / PDF ಅಪ್‌ಲೋಡ್</a>
+            <button class="btn btn-secondary" onclick="exportVotersCSV()"><i class="fa-solid fa-file-csv"></i> CSV ರಫ್ತು</button>
+            <button class="btn btn-danger btn-sm" onclick="clearAllPortalData()"><i class="fa-solid fa-trash-can"></i> ಡೇಟಾ ರಿಸೆಟ್</button>
+          </div>
+        </div>
+
+        <!-- Animated Stats Grid -->
+        <section class="dashboard-grid">
+          <div class="stat-card total" onclick="filterByStatus('all')">
+            <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">ಒಟ್ಟು ಮತದಾರರು</span>
+              <h2 id="statTotal">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card" style="border-left:4px solid #64748b;" onclick="filterByStatus('Unverified')">
+            <div class="stat-icon" style="background:rgba(100,116,139,0.15); color:#64748b;"><i class="fa-solid fa-hourglass-half"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">ಅಪರಿಶೀಲಿತ (Unverified)</span>
+              <h2 id="statUnverified" style="color:#64748b;">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card verified" onclick="filterByStatus('Verified')">
+            <div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">ಖಚಿತಪಟ್ಟರು (Verified)</span>
+              <h2 id="statVerified">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card absent" onclick="filterByStatus('Absent')">
+            <div class="stat-icon"><i class="fa-solid fa-user-slash"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">ಗೈರುಹಾಜರಿ (Absent)</span>
+              <h2 id="statAbsent">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card shifted" onclick="filterByStatus('Shifted')">
+            <div class="stat-icon"><i class="fa-solid fa-truck-moving"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">ಸ್ಥಳಾಂತರ (Shifted)</span>
+              <h2 id="statShifted">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card death" onclick="filterByStatus('Death')">
+            <div class="stat-icon"><i class="fa-solid fa-skull"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">ಮೃತರಾದವರು (Death)</span>
+              <h2 id="statDeath">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card duplicate" onclick="filterByStatus('Double')">
+            <div class="stat-icon"><i class="fa-solid fa-clone"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">ಡಬಲ್ (Double)</span>
+              <h2 id="statDouble">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card map-done" onclick="filterByMapping('MapDone')">
+            <div class="stat-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">2002 Mapped</span>
+              <h2 id="statMapDone">0</h2>
+            </div>
+          </div>
+
+          <div class="stat-card progeny-done" onclick="filterByMapping('ProgenyDone')">
+            <div class="stat-icon"><i class="fa-solid fa-people-roof"></i></div>
+            <div class="stat-info">
+              <span class="stat-label">Progeny Done</span>
+              <h2 id="statProgenyDone">0</h2>
+            </div>
+          </div>
+        </section>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="toolbar-card" style="flex-direction:column; align-items:stretch; gap:0.85rem;">
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:0.75rem; width:100%;">
+            <div class="search-input-wrap">
+              <i class="fa-solid fa-user"></i>
+              <input type="text" id="searchVoterNameInput" class="form-control" placeholder="ಮತದಾರರ ಹೆಸರು (Voter Name)..." oninput="currentPage=1; renderVoterList();">
+            </div>
+
+            <div class="search-input-wrap">
+              <i class="fa-solid fa-users"></i>
+              <input type="text" id="searchRelNameInput" class="form-control" placeholder="ಸಂಬಂಧಿಯ ಹೆಸರು (Relative Name)..." oninput="currentPage=1; renderVoterList();">
+            </div>
+
+            <div class="search-input-wrap">
+              <i class="fa-solid fa-id-card"></i>
+              <input type="text" id="searchEpicHouseInput" class="form-control" placeholder="EPIC / ಮನೆ ನಂ / ಮೊಬೈಲ್..." oninput="currentPage=1; renderVoterList();">
+            </div>
+          </div>
+
+          <div style="display:flex; gap:0.75rem; align-items:center; justify-content:space-between; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:0.75rem;">
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap; align-items:center;">
+              <select id="statusFilter" class="form-control" onchange="filterByStatus(this.value)">
+                <option value="all">ಎಲ್ಲಾ ಸ್ಥಿತಿಗಳು (All Status)</option>
+                <option value="Unverified">ಪರಿಶೀಲಿಸದವರು (Unverified)</option>
+                <option value="Verified">ಖಚಿತಪಟ್ಟರು (Verified)</option>
+                <option value="Absent">ಗೈರುಹಾಜರಿ (Absent)</option>
+                <option value="Shifted">ಸ್ಥಳಾಂತರ (Shifted)</option>
+                <option value="Death">ಮೃತರಾದವರು (Death)</option>
+                <option value="Double">ಡಬಲ್ (Double / Duplicate)</option>
+              </select>
+
+              <select id="houseFilter" class="form-control" onchange="activeHouseFilter=this.value; currentPage=1; renderVoterList();">
+                <option value="all">ಎಲ್ಲಾ ಮನೆಗಳು (All Houses)</option>
+              </select>
+            </div>
+
+            <div style="display:flex; gap:0.25rem; background:var(--bg-body); padding:0.25rem; border-radius:var(--radius-md); border:1px solid var(--border);">
+              <button class="btn btn-sm btn-outline" id="btnPdfBoxView" onclick="switchView('pdfbox')"><i class="fa-solid fa-table-cells-large"></i> PDF Box</button>
+              <button class="btn btn-sm btn-outline" id="btnTableView" onclick="switchView('table')"><i class="fa-solid fa-list-check"></i> Table</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PDF Box View Container -->
+        <div id="pdfBoxViewContainer" class="voter-cards-grid"></div>
+
+        <!-- Table View Container -->
+        <div id="tableViewContainer" class="voters-table-wrap" style="display:none;"></div>
+
+        <!-- Empty State Container -->
+        <div id="emptyStateContainer" class="empty-state" style="display:none;">
+          <i class="fa-solid fa-folder-open"></i>
+          <h3>ಯಾವುದೇ ಮತದಾರರ ವಿವರಗಳು ಸಿಗಲಿಲ್ಲ!</h3>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1.5rem;">
+            ದಯವಿಟ್ಟು ನಿಮ್ಮ ಬೂತ್‌ನ Excel (.xlsm, .xlsx, .csv) ಅಥವಾ ECI PDF ಫೈಲ್ ಅನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ.
+          </p>
+          <a href="index.html" class="btn btn-primary"><i class="fa-solid fa-cloud-arrow-up"></i> ಫೈಲ್ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ</a>
+        </div>
+
+        <!-- Pagination Bar -->
+        <div id="paginationBar" class="pagination-bar"></div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Voter Detail & Edit Modal -->
+  <div class="modal-overlay" id="voterModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:1.15rem; font-weight:800;">ಮತದಾರರ ವಿವರ ಪರಿಷ್ಕರಣೆ (Edit Voter)</h3>
+          <span id="modalSlNoBadge" class="badge badge-primary" style="margin-top:0.2rem;">-</span>
+        </div>
+        <button class="btn btn-sm btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.3);" onclick="closeVoterModal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns:120px 1fr; gap:1.25rem;">
+          <div style="text-align:center;">
+            <img id="img_modal_photo" src="" style="width:110px; height:135px; border-radius:var(--radius-md); object-fit:cover; border:1px solid var(--border);" alt="Voter Photo">
+          </div>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.75rem;">
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಅನುಕ್ರಮ ಸಂಖ್ಯೆ (Sl. No.): *</label>
+              <input type="number" id="modalSlNoInput" class="form-control" style="font-weight:800; color:var(--primary);" placeholder="Sl. No.">
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">EPIC ಸಂಖ್ಯೆ: *</label>
+              <input type="text" id="modalEpicInput" class="form-control" style="font-weight:700; color:#0284c7;" placeholder="EPIC ಸಂಖ್ಯೆ">
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಮತದಾರರ ಹೆಸರು (English):</label>
+              <input type="text" id="modalNameEnInput" class="form-control" placeholder="Type in English (e.g. Manoj)..." oninput="autoConvertEditVoterName(this.value)">
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಮತದಾರರ ಹೆಸರು (ಕನ್ನಡ): *</label>
+              <input type="text" id="modalNameInput" class="form-control" placeholder="ಮನೋಜ್ ಕುಮಾರ್" style="font-weight:700;">
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಸಂಬಂಧಿ ಹೆಸರು (English):</label>
+              <input type="text" id="modalRelNameEnInput" class="form-control" placeholder="Type in English (e.g. Basavaraj)..." oninput="autoConvertEditRelName(this.value)">
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಸಂಬಂಧಿ ಹೆಸರು (ಕನ್ನಡ):</label>
+              <input type="text" id="modalRelNameInput" class="form-control" placeholder="ತಂದೆ / ಗಂಡನ ಹೆಸರು">
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಸಂಬಂಧದ ಪ್ರಕಾರ (Relation Type Dropdown):</label>
+              <select id="modalRelTypeSelect" class="form-control">
+                <option value="Father">Father (ತಂದೆ)</option>
+                <option value="Husband">Husband (ಗಂಡ)</option>
+                <option value="Mother">Mother (ತಾಯಿ)</option>
+                <option value="Other">Other (ಇತರರು)</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಮನೆ ಸಂಖ್ಯೆ (House No):</label>
+              <input type="text" id="modalHouseNoInput" class="form-control" placeholder="ಮನೆ ನಂ">
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ವಿಳಾಸ / ವಿಭಾಗ (Full Address):</label>
+              <input type="text" id="modalAddressInput" class="form-control" placeholder="ಉದಾ: ವಿಭಾಗ 1-ಮಚೇಡಬೂಲ ನಂ. 1">
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ವಯಸ್ಸು (Age):</label>
+              <input type="number" id="modalAgeInput" class="form-control" placeholder="ವಯಸ್ಸು">
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಲಿಂಗ (Gender):</label>
+              <select id="modalGenderSelect" class="form-control">
+                <option value="M">Male (ಗಂಡು)</option>
+                <option value="F">Female (ಸ್ತ್ರೀ)</option>
+              </select>
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಮೊಬೈಲ್ ಸಂಖ್ಯೆ:</label>
+              <input type="text" id="modalMobile" class="form-control" placeholder="10 ಅಂಕಿಯ ಮೊಬೈಲ್">
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಟಿಪ್ಪಣಿ / Remarks:</label>
+              <input type="text" id="modalRemarks" class="form-control" placeholder="ಟಿಪ್ಪಣಿ">
+            </div>
+
+            <div>
+              <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">2002 EPIC Reference / Link:</label>
+              <input type="text" id="modal2002Ref" class="form-control" placeholder="2002 EPIC (ಉದಾ: KAR2002_123)">
+            </div>
+
+            <div style="grid-column: 1 / -1; display:flex; gap:1.5rem; align-items:center; background:var(--bg-body); padding:0.6rem 0.8rem; border-radius:8px; border:1px solid var(--border); margin-top:0.25rem;">
+              <label style="font-size:0.82rem; font-weight:700; color:var(--text-main); display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                <input type="checkbox" id="modalIsMapDone"> <span>2002 Mapped (2002 ಪಟ್ಟಿಗೆ ಮ್ಯಾಪ್ ಆಗಿದೆ)</span>
+              </label>
+
+              <label style="font-size:0.82rem; font-weight:700; color:var(--text-main); display:flex; align-items:center; gap:0.4rem; cursor:pointer;">
+                <input type="checkbox" id="modalIsProgenyDone"> <span>Progeny Verified (ಸಂತತಿ ಲಿಂಕ್ ಆಗಿದೆ)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="flex-wrap:wrap;">
+        <button class="btn btn-success btn-sm" onclick="updateVoterStatus(currentModalVoterId, 'Verified')"><i class="fa-solid fa-check"></i> Verified</button>
+        <button class="btn btn-sm" style="background:var(--absent); color:#fff;" onclick="updateVoterStatus(currentModalVoterId, 'Absent')"><i class="fa-solid fa-user-slash"></i> Absent</button>
+        <button class="btn btn-sm" style="background:var(--shifted); color:#fff;" onclick="updateVoterStatus(currentModalVoterId, 'Shifted')"><i class="fa-solid fa-truck-moving"></i> Shifted</button>
+        <button class="btn btn-danger btn-sm" onclick="updateVoterStatus(currentModalVoterId, 'Death')"><i class="fa-solid fa-skull"></i> Death</button>
+        <button class="btn btn-sm" style="background:#0284c7; color:#fff;" onclick="updateVoterStatus(currentModalVoterId, 'Double')"><i class="fa-solid fa-clone"></i> Double</button>
+        <button class="btn btn-sm" style="background:#8b5cf6; color:#fff;" onclick="openDash2002Modal(currentModalVoterId)"><i class="fa-solid fa-sitemap"></i> Map 2002 / Progeny</button>
+        <button class="btn btn-primary btn-sm" onclick="saveModalChanges()"><i class="fa-solid fa-floppy-disk"></i> ಉಳಿಸಿ (Save)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Direct 2002 Mapping & Progeny Modal on Dashboard -->
+  <div class="modal-overlay" id="dashboard2002MapModal">
+    <div class="modal-card" style="max-width:850px;">
+      <div class="modal-header">
+        <div>
+          <h3 style="font-size:1.1rem; font-weight:800;" id="dash2002ModalTitle">SIR 2002 Mapping & Progeny Link</h3>
+          <p style="font-size:0.8rem; color:#94a3b8;" id="dash2002ModalSubTitle">ಪ್ರಸ್ತುತ ಮತದಾರರ 2002 ರಾಯಚೂರು/ಕರ್ನಾಟಕ ಮಾಸ್ಟರ್ ಮ್ಯಾಪಿಂಗ್</p>
+        </div>
+        <button class="btn btn-sm btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.3);" onclick="closeDash2002Modal()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- Split Search Controls: PS. No, SlNo, Voter Name, Relative Name -->
+        <div style="display:grid; grid-template-columns: 110px 110px 1fr 1fr; gap:0.6rem; margin-bottom:1rem;">
+          <div>
+            <label style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">2002 PS. NO:</label>
+            <input type="text" id="dash2002PartNoInput" class="form-control" placeholder="PS No..." oninput="searchDash2002Modal()">
+          </div>
+          <div>
+            <label style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">2002 SlNo:</label>
+            <input type="text" id="dash2002SlNoInput" class="form-control" placeholder="SlNo..." oninput="searchDash2002Modal()">
+          </div>
+          <div>
+            <label style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">ಮತದಾರರ ಹೆಸರು (Voter):</label>
+            <input type="text" id="dash2002VoterNameInput" class="form-control" placeholder="ಹೆಸರು..." oninput="searchDash2002Modal()">
+          </div>
+          <div>
+            <label style="font-size:0.78rem; font-weight:700; color:var(--text-muted);">ಸಂಬಂಧಿಯ ಹೆಸರು (Relative):</label>
+            <input type="text" id="dash2002RelNameInput" class="form-control" placeholder="ತಂದೆ/ಗಂಡನ ಹೆಸರು..." oninput="searchDash2002Modal()">
+          </div>
+        </div>
+
+        <div style="max-height:320px; overflow-y:auto;" class="voters-table-wrap">
+          <table class="voters-table">
+            <thead>
+              <tr style="background:#0284c7; color:#fff;">
+                <th>PS. NO. & SlNo</th>
+                <th>2002 EPIC</th>
+                <th>2002 ಮತದಾರರ ಹೆಸರು</th>
+                <th>ಸಂಬಂಧಿಯ ಹೆಸರು</th>
+                <th>ಮನೆ ನಂ</th>
+                <th>ಹೊಂದಾಣಿಕೆ (Match)</th>
+                <th>ಕಾರ್ಯ</th>
+              </tr>
+            </thead>
+            <tbody id="dash2002TableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" onclick="closeDash2002Modal()">ಮುಚ್ಚಿ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Credentials Setup Modal -->
+  <div class="modal-overlay" id="firebaseSetupModal">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header" style="background:#0f172a;">
+        <div>
+          <h3 style="font-size:1.1rem; font-weight:800; color:#38bdf8;"><i class="fa-solid fa-fire"></i> Firebase Cloud Database ಸೆಟಪ್</h3>
+          <p style="font-size:0.8rem; color:#94a3b8;">ನಿಮ್ಮ ಉಚಿತ Firebase Realtime Database ನಮೂದಿಸಿ ಡೇಟಾವನ್ನು ಕ್ಲೌಡ್‌ನಲ್ಲಿ ಸೆವ್ ಮಾಡಿ</p>
+        </div>
+        <button class="btn btn-sm btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.3);" onclick="closeFirebaseSetupModal()">✕</button>
+      </div>
+
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:0.85rem;">
+        <div>
+          <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">Firebase Web API Key:</label>
+          <input type="text" id="fbApiKeyInput" class="form-control" placeholder="AIzaSy...">
+        </div>
+
+        <div>
+          <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">Firebase Realtime Database URL:</label>
+          <input type="text" id="fbDbUrlInput" class="form-control" placeholder="https://your-app-default-rtdb.firebaseio.com">
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">Project ID:</label>
+            <input type="text" id="fbProjectIdInput" class="form-control" placeholder="your-project-id">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">Auth Domain (Optional):</label>
+            <input type="text" id="fbAuthDomainInput" class="form-control" placeholder="your-app.firebaseapp.com">
+          </div>
+        </div>
+        
+        <div style="background:#f1f5f9; padding:0.75rem; border-radius:8px; border-left:4px solid #0284c7; font-size:0.8rem; color:#334155;">
+          💡 <strong>ಸಹಾಯ:</strong> Firebase Console (console.firebase.google.com) ನಲ್ಲಿ ಉಚಿತ Project ರಚಿಸಿ, Realtime Database ಗೆ <code>read: true, write: true</code> ನೀಡಿ ಈ ವಿವರಗಳನ್ನು ನಮೂದಿಸಿ.
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" onclick="closeFirebaseSetupModal()">ರದ್ದು ಮಾಡಿ</button>
+        <button class="btn btn-primary btn-sm" onclick="saveFirebaseCredentialsFromModal()"><i class="fa-solid fa-cloud-arrow-up"></i> ಕ್ಲೌಡ್ ಕನೆಕ್ಟ್ & Sync ಮಾಡಿ</button>
+      </div>
+    </div>
+  <!-- Add New Voter Modal with Specific SlNo -->
+  <div class="modal-overlay" id="addVoterModal">
+    <div class="modal-card" style="max-width:560px;">
+      <div class="modal-header" style="background:#0f172a;">
+        <div>
+          <h3 style="font-size:1.1rem; font-weight:800; color:#38bdf8;"><i class="fa-solid fa-user-plus"></i> ಹೊಸ ಮತದಾರರನ್ನು ಸೇರಿಸಿ (Add New Voter)</h3>
+          <p style="font-size:0.8rem; color:#94a3b8;">ನಿರ್ದಿಷ್ಟ ಅನುಕ್ರಮ ಸಂಖ್ಯೆಗೆ (Serial Number) ಮತದಾರರ ವಿವರಗಳನ್ನು ಸೇರಿಸಿ</p>
+        </div>
+        <button class="btn btn-sm btn-outline" style="color:#fff; border-color:rgba(255,255,255,0.3);" onclick="closeAddVoterModal()">✕</button>
+      </div>
+
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:0.85rem;">
+        <div style="display:grid; grid-template-columns: 1fr 2fr; gap:0.75rem;">
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಅನುಕ್ರಮ ಸಂಖ್ಯೆ (Sl. No.): *</label>
+            <input type="number" id="addVoterSlNoInput" class="form-control" placeholder="ಉದಾ: 23" style="font-weight:800; color:var(--primary);">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">EPIC ಸಂಖ್ಯೆ:</label>
+            <input type="text" id="addVoterEpicInput" class="form-control" placeholder="ಉದಾ: YFO1234567" style="font-weight:700;">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಮತದಾರರ ಹೆಸರು (English):</label>
+            <input type="text" id="addVoterNameEnInput" class="form-control" placeholder="Type in English (e.g. Manoj)..." oninput="autoConvertAddVoterName(this.value)">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಮತದಾರರ ಹೆಸರು (ಕನ್ನಡ): *</label>
+            <input type="text" id="addVoterNameInput" class="form-control" placeholder="ಮನೋಜ್ ಕುಮಾರ್" style="font-weight:700;">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:0.75rem;">
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಸಂಬಂಧದ ಪ್ರಕಾರ (Relation):</label>
+            <select id="addVoterRelTypeSelect" class="form-control">
+              <option value="Father">Father (ತಂದೆ)</option>
+              <option value="Husband">Husband (ಗಂಡ)</option>
+              <option value="Mother">Mother (ತಾಯಿ)</option>
+              <option value="Other">Other (ಇತರ)</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಸಂಬಂಧಿ ಹೆಸರು (English):</label>
+            <input type="text" id="addVoterRelNameEnInput" class="form-control" placeholder="Type in English..." oninput="autoConvertAddRelName(this.value)">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಸಂಬಂಧಿ ಹೆಸರು (ಕನ್ನಡ):</label>
+            <input type="text" id="addVoterRelNameInput" class="form-control" placeholder="ಬಸವರಾಜ್">
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:0.75rem;">
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಮನೆ ನಂ (House No):</label>
+            <input type="text" id="addVoterHouseNoInput" class="form-control" placeholder="12-A">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ವಯಸ್ಸು (Age):</label>
+            <input type="number" id="addVoterAgeInput" class="form-control" placeholder="25">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಲಿಂಗ (Gender):</label>
+            <select id="addVoterGenderSelect" class="form-control">
+              <option value="M">M (ಗಂಡು)</option>
+              <option value="F">F (ಸ್ತ್ರೀ)</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:0.75rem;">
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಮೊಬೈಲ್ ನಂಬರ್:</label>
+            <input type="text" id="addVoterMobileInput" class="form-control" placeholder="9876543210">
+          </div>
+          <div>
+            <label style="font-size:0.8rem; font-weight:700; color:var(--text-muted); display:block;">ಪರಿಶೀಲನಾ ಸ್ಥಿತಿ (Status):</label>
+            <select id="addVoterStatusSelect" class="form-control">
+              <option value="Verified">Verified (ಖಚಿತಪಟ್ಟರು)</option>
+              <option value="Unverified">Unverified (ಅಪರಿಶೀಲಿತ)</option>
+              <option value="Absent">Absent (ಗೈರುಹಾಜರಿ)</option>
+              <option value="Shifted">Shifted (ಸ್ಥಳಾಂತರ)</option>
+              <option value="Death">Death (ಮೃತರು)</option>
+              <option value="Duplicate">Duplicate (ದ್ವಿಪ್ರತಿ)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary btn-sm" onclick="closeAddVoterModal()">ರದ್ದು ಮಾಡಿ</button>
+        <button class="btn btn-success btn-sm" onclick="saveNewVoterSpecificSlNo()"><i class="fa-solid fa-check"></i> ಮತದಾರರನ್ನು ಸೇರಿಸಿ (Save Voter)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+  <script src="firebase-db.js"></script>
+  <script src="db.js"></script>
+  <script src="app.js"></script>
+  <script>
+    async function loadPageData(partNo) {
+      if (typeof initFirebaseEngine === 'function') {
+        initFirebaseEngine();
+      }
+      voters = await getVotersForPart(partNo);
+
+      // Subscribe to Realtime Firebase Cloud Updates (Edge <-> Chrome Instant Sync)
+      if (typeof subscribeToVotersFirebase === 'function') {
+        subscribeToVotersFirebase(partNo, async (cloudList) => {
+          voters = cloudList;
+          windowVoterMemoryCache[partNo] = cloudList;
+          populateHouseFilterOptions();
+          renderDashboardStats();
+          renderVoterList();
+        });
+      }
+
+      populateHouseFilterOptions();
+      renderDashboardStats();
+      renderVoterList();
+    }
+
+    async function syncCloudDataManual() {
+      showToast("☁️ Firebase ಕ್ಲೌಡ್‌ನಿಂದ ಡೇಟಾ ಸಿಂಕ್ ಆಗುತ್ತಿದೆ...", "info");
+      if (typeof syncVotersToFirebase === 'function' && voters && voters.length > 0) {
+        await syncVotersToFirebase(currentPartNo, voters);
+        showToast(`✅ ${voters.length} ಮತದಾರರ ಡೇಟಾ ಕ್ಲೌಡ್‌ಗೆ ಯಶಸ್ವಿಯಾಗಿ ಸಿಂಕ್ ಆಗಿದೆ! Edge & Chrome ಕನೆಕ್ಟ್ ಆಗಿದೆ.`, "success");
+      } else if (typeof fetchVotersFromFirebase === 'function') {
+        const cloudData = await fetchVotersFromFirebase(currentPartNo);
+        if (cloudData && cloudData.length > 0) {
+          voters = cloudData;
+          await saveVotersForPart(currentPartNo, cloudData);
+          populateHouseFilterOptions();
+          renderDashboardStats();
+          renderVoterList();
+          showToast(`✅ ಕ್ಲೌಡ್‌ನಿಂದ ${cloudData.length} ಮತದಾರರ ಡೇಟಾ ಯಶಸ್ವಿಯಾಗಿ ಸಿಂಕ್ ಆಗಿದೆ!`, "success");
+        } else {
+          showToast("⚠️ ಕ್ಲೌಡ್‌ನಲ್ಲಿ ಡೇಟಾ ಸಿಗಲಿಲ್ಲ ಅಥವಾ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕವಿಲ್ಲ.", "warning");
+        }
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadPageData(currentPartNo);
+    });
+  </script>
+</body>
+</html>
