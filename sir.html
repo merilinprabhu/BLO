@@ -291,8 +291,19 @@
     });
 
     async function load2002PageData() {
+      if (typeof initFirebaseEngine === 'function') {
+        initFirebaseEngine();
+      }
       roll2002 = await get2002RollForPart(currentPartNo);
       currentVoters = await getVotersForPart(currentPartNo);
+
+      if (typeof subscribeTo2002RollFirebase === 'function') {
+        subscribeTo2002RollFirebase(currentPartNo, (cloud2002) => {
+          roll2002 = cloud2002;
+          render2002RollTable();
+        });
+      }
+
       render2002RollTable();
     }
 

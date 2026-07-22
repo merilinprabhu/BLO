@@ -52,7 +52,7 @@ function initFirebaseEngine() {
 
     firebaseDB = firebase.database();
     isFirebaseActive = true;
-    updateFirebaseUIStatus(true, "☁️ Firebase Cloud Connected");
+    updateFirebaseUIStatus(true, "🟢 LIVE AUTO CLOUD SYNC");
     console.log("✅ Firebase Cloud Database initialized successfully!");
     return true;
   } catch (err) {
@@ -174,10 +174,13 @@ async function fetchVotersFromFirebase(partNo) {
 
 // 3. Sync 2002 Reference Master Roll to Firebase
 async function sync2002RollToFirebase(partNo, roll2002) {
+  if (!isFirebaseActive || !firebaseDB) {
+    initFirebaseEngine();
+  }
   if (!isFirebaseActive || !firebaseDB) return false;
   try {
     const ref = firebaseDB.ref(`roll2002_part_${partNo}`);
-    await ref.set(roll2002.slice(0, 1000));
+    await ref.set(roll2002);
     console.log(`☁️ Synced ${roll2002.length} 2002 Master Roll records to Firebase`);
     return true;
   } catch (err) {
@@ -188,6 +191,9 @@ async function sync2002RollToFirebase(partNo, roll2002) {
 
 // 4. Fetch 2002 Reference Roll from Firebase
 async function fetch2002RollFromFirebase(partNo) {
+  if (!isFirebaseActive || !firebaseDB) {
+    initFirebaseEngine();
+  }
   if (!isFirebaseActive || !firebaseDB) return null;
   try {
     const snapshot = await firebaseDB.ref(`roll2002_part_${partNo}`).once('value');
@@ -199,6 +205,46 @@ async function fetch2002RollFromFirebase(partNo) {
     console.error("Cloud 2002 fetch failed:", err);
   }
   return null;
+}
+
+// 4.5 Realtime 2002 Roll Subscription
+let current2002Ref = null;
+function subscribeTo2002RollFirebase(partNo, onUpdateCallback) {
+  let attempts = 0;
+  const trySub = () => {
+    attempts++;
+    if (!isFirebaseActive || !firebaseDB) {
+      initFirebaseEngine();
+    }
+    if ((!isFirebaseActive || !firebaseDB) && attempts < 15) {
+      setTimeout(trySub, 300);
+      return;
+    }
+    if (!isFirebaseActive || !firebaseDB) return;
+
+    try {
+      if (current2002Ref) current2002Ref.off();
+      current2002Ref = firebaseDB.ref(`roll2002_part_${partNo}`);
+      current2002Ref.on('value', (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          const list = Array.isArray(data) ? data : Object.values(data);
+          if (list && list.length > 0) {
+            try {
+              localStorage.setItem(`blo_2002_roll_part_${partNo}`, JSON.stringify(list));
+            } catch (e) {}
+            if (typeof onUpdateCallback === 'function') {
+              onUpdateCallback(list);
+            }
+          }
+        }
+      });
+    } catch (e) {
+      console.error("Realtime 2002 subscription error:", e);
+    }
+  };
+
+  trySub();
 }
 
 // 5. Sync BLO Notes to Firebase
