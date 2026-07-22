@@ -171,7 +171,8 @@
           <table class="voters-table">
             <thead>
               <tr style="background:#0f172a; color:#fff;">
-                <th style="width:70px;">SlNo</th>
+                <th style="width:45px; text-align:center;">No.</th>
+                <th style="width:75px;">Voter Sl</th>
                 <th style="width:120px;">EPIC No</th>
                 <th>ಮತದಾರರ ಹೆಸರು</th>
                 <th>ಸಂಬಂಧಿ ಹೆಸರು</th>
@@ -214,7 +215,8 @@
       <table style="width:100%; border-collapse:collapse; font-size:9pt;">
         <thead>
           <tr style="background:#e2e8f0; color:#000;">
-            <th style="border:1px solid #000; padding:5px;">ಅನು.ಸಂ</th>
+            <th style="border:1px solid #000; padding:5px; width:35px; text-align:center;">No.</th>
+            <th style="border:1px solid #000; padding:5px; width:65px;">Voter Sl</th>
             <th style="border:1px solid #000; padding:5px;">EPIC No (ಪ್ರಸ್ತುತ)</th>
             <th style="border:1px solid #000; padding:5px;">ಮತದಾರರ ಹೆಸರು (Voter Name)</th>
             <th style="border:1px solid #000; padding:5px;">ಸಂಬಂಧಿಯ ಹೆಸರು (Relative)</th>
@@ -325,8 +327,9 @@
 
       if (!tbody) return;
 
-      tbody.innerHTML = filtered.map(v => `
+      tbody.innerHTML = filtered.map((v, idx) => `
         <tr>
+          <td style="text-align:center; font-weight:800; color:var(--text-muted); font-size:0.85rem;">${idx + 1}</td>
           <td><strong>#${v.slNo}</strong></td>
           <td><span class="epic-badge">${v.epicNo}</span></td>
           <td><strong>${v.nameKn}</strong></td>
@@ -397,7 +400,7 @@
       const printBody = document.getElementById("eciPrintTableBody");
       if (!printBody) return;
 
-      printBody.innerHTML = voterList.map(v => {
+      printBody.innerHTML = voterList.map((v, idx) => {
         let details2002 = [];
         if (v.isMapDone || v.ref2002Epic) details2002.push(`🟢 2002 Ref: ${v.ref2002Epic || 'Mapped'}`);
         if (v.isProgenyDone) details2002.push(`🟣 Progeny Verified`);
@@ -405,7 +408,8 @@
 
         return `
           <tr>
-            <td style="border:1px solid #000; padding:5px;">#${v.slNo}</td>
+            <td style="border:1px solid #000; padding:5px; text-align:center; font-weight:bold;">${idx + 1}</td>
+            <td style="border:1px solid #000; padding:5px; font-weight:bold;">#${v.slNo}</td>
             <td style="border:1px solid #000; padding:5px; font-weight:bold;">${v.epicNo}</td>
             <td style="border:1px solid #000; padding:5px; font-weight:bold;">${v.nameKn}</td>
             <td style="border:1px solid #000; padding:5px;">${v.relNameKn || '-'} (${v.relType || 'Father'})</td>

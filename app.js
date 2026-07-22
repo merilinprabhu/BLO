@@ -156,13 +156,13 @@ function renderVoterList() {
   if (currentViewMode === "pdfbox") {
     if (pdfContainer) {
       pdfContainer.style.display = "grid";
-      renderPdfBoxView(pageVoters, pdfContainer);
+      renderPdfBoxView(pageVoters, pdfContainer, startIdx);
     }
     if (tableContainer) tableContainer.style.display = "none";
   } else {
     if (tableContainer) {
       tableContainer.style.display = "block";
-      renderTableView(pageVoters, tableContainer);
+      renderTableView(pageVoters, tableContainer, startIdx);
     }
     if (pdfContainer) pdfContainer.style.display = "none";
   }
@@ -171,17 +171,19 @@ function renderVoterList() {
 }
 
 // ─── RENDER PDF BOX VIEW (ZERO-POPUP DIRECT INLINE EDITABLE) ───────────
-function renderPdfBoxView(list, container) {
+function renderPdfBoxView(list, container, startIdx = 0) {
   container.innerHTML = "";
 
-  list.forEach(v => {
+  list.forEach((v, idx) => {
     const card = document.createElement("div");
     card.className = "voter-pdf-card";
+    const listNo = startIdx + idx + 1;
 
     card.innerHTML = `
       <div class="voter-card-header" style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; padding:0.4rem 0.6rem; border-bottom:1px solid #e2e8f0;">
-        <div style="display:flex; align-items:center; gap:0.2rem; font-weight:800; color:var(--primary); font-size:0.85rem;">
-          #<input type="number" class="inline-cell-input" style="width:55px; font-weight:800; color:var(--primary); padding:0.1rem 0.2rem;" value="${v.slNo}" onchange="updateVoterInlineField('${v.id}', 'slNo', this.value)">
+        <div style="display:flex; align-items:center; gap:0.4rem; font-weight:800; color:var(--primary); font-size:0.85rem;">
+          <span style="background:#0f172a; color:#fff; padding:0.15rem 0.4rem; border-radius:4px; font-size:0.75rem;">No. ${listNo}</span>
+          <span>Voter Sl: #</span><input type="number" class="inline-cell-input" style="width:55px; font-weight:800; color:var(--primary); padding:0.1rem 0.2rem;" value="${v.slNo}" onchange="updateVoterInlineField('${v.id}', 'slNo', this.value)">
         </div>
         <div>
           <input type="text" class="inline-cell-input" style="width:110px; font-weight:700; color:#0284c7; text-align:right; padding:0.1rem 0.2rem;" value="${v.epicNo}" onchange="updateVoterInlineField('${v.id}', 'epicNo', this.value)">

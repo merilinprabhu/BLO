@@ -165,7 +165,8 @@
           <table class="voters-table">
             <thead>
               <tr style="background:#f59e0b; color:#fff;">
-                <th>SL.NO</th>
+                <th style="width:45px; text-align:center;">No.</th>
+                <th>2002 SL.NO</th>
                 <th>PS. NO.</th>
                 <th>EPIC NUMBER</th>
                 <th>NAME (KANNADA)</th>
@@ -371,12 +372,13 @@
       emptyState.style.display = 'none';
       container.style.display = 'block';
 
-      tbody.innerHTML = filtered.map(r => {
+      tbody.innerHTML = filtered.map((r, idx) => {
         // Check if mapped to any current voter
         const mappedVoter = currentVoters.find(cv => cv.ref2002Epic === r.epicNo || (cv.remarks && cv.remarks.includes(r.nameKn)));
 
         return `
           <tr>
+            <td style="text-align:center; font-weight:800; color:var(--text-muted); font-size:0.85rem;">${idx + 1}</td>
             <td><strong>#${r.slNo}</strong></td>
             <td><span class="badge badge-outline">PS #${r.psNo || r.partNo || currentPartNo}</span></td>
             <td><span class="epic-badge">${r.epicNo}</span></td>
