@@ -129,7 +129,7 @@ async function processExcelFileEngine(file, partNo, onProgress, onLog) {
 
     const relNameEn = getCellVal(rowObj, rowArr, ['relnameen', 'rel_name_en', 'relative_name_en']);
 
-    const houseNo = getCellVal(rowObj, rowArr, ['house no', 'houseno', 'house_no', 'house', 'ಮನೆ ಸಂಖ್ಯೆ', 'ಮನೆ ನಂ', 'ಮನೆ'], 6) || '-';
+    const houseNo = getCellVal(rowObj, rowArr, ['house no', 'house no2', 'houseno', 'houseno2', 'house_no', 'house_no2', 'house', 'ಮನೆ ಸಂಖ್ಯೆ', 'ಮನೆ ನಂ', 'ಮನೆ'], 6) || '-';
     const age = getCellVal(rowObj, rowArr, ['age', 'ವಯಸ್ಸು'], 7) || '0';
 
     let genderStr = getCellVal(rowObj, rowArr, ['gender', 'ಲಿಂಗ', 'sex'], 8) || 'M';
@@ -138,8 +138,26 @@ async function processExcelFileEngine(file, partNo, onProgress, onLog) {
       gender = 'F';
     }
 
-    const mobile = getCellVal(rowObj, rowArr, ['mobile', 'phone', 'contact', 'ಮೊಬೈಲ್'], 8);
-    const status = getCellVal(rowObj, rowArr, ['status', 'ಸ್ಥಿತಿ']) || 'Unverified';
+    const mobile = getCellVal(rowObj, rowArr, ['mobile', 'phone', 'contact', 'ಮೊಬೈಲ್']) || '';
+
+    const rawStatus = getCellVal(rowObj, rowArr, ['status', 'voter status', 'voter_status', 'ಸ್ಥಿತಿ', 'ಮತದಾರರ ಸ್ಥಿತಿ']) || 'Unverified';
+    let status = 'Unverified';
+    if (rawStatus) {
+      const s = rawStatus.toString().trim().toLowerCase();
+      if (s.includes('death') || s.includes('dead') || s.includes('ಸಾವು') || s.includes('ಮರಣ')) {
+        status = 'Death';
+      } else if (s.includes('shift') || s.includes('ಸ್ಥಳಾಂತರ')) {
+        status = 'Shifted';
+      } else if (s.includes('double') || s.includes('dup') || s.includes('ಡೂಪ್ಲಿಕೇಟ್')) {
+        status = 'Double';
+      } else if (s.includes('absent') || s.includes('ಗೈರುಹಾಜರಿ')) {
+        status = 'Absent';
+      } else if (s.includes('verifi') || s.includes('ಪರಿಶೀಲಿಸಲಾಗಿದೆ') || s.includes('ಸರಿ')) {
+        status = 'Verified';
+      } else {
+        status = 'Unverified';
+      }
+    }
     let photoUrl = getCellVal(rowObj, rowArr, ['photourl', 'photo_url', 'photo', 'ಫೋಟೋ']);
 
     if (photoUrl && photoUrl.toString().startsWith('data:image')) {
